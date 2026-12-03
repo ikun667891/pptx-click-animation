@@ -67,7 +67,8 @@ def _main_seq(slide):
     - 如果没有，创建完整的 timing 骨架
     """
     sp_tree = slide.shapes._spTree
-    slide_el = sp_tree.getparent()
+    # timing 必须是 <p:sld> 的直接子节点（在 clrMapOvr 之后），不能挂到 cSld 下
+    slide_el = slide._element
 
     timing = slide_el.find(_qn("p:timing"))
     if timing is not None:
@@ -103,8 +104,7 @@ def _main_seq(slide):
 def _next_id(slide) -> int:
     """扫描已有 animation id，返回下一个可用的（避免 id 冲突）。"""
     max_id = 2
-    sp_tree = slide.shapes._spTree
-    slide_el = sp_tree.getparent()
+    slide_el = slide._element
     timing = slide_el.find(_qn("p:timing"))
     if timing is not None:
         for el in timing.iter():
@@ -202,8 +202,7 @@ def add_click_animations(
 
 def count_click_effects(slide) -> int:
     """统计一张幻灯片上有多少个「单击」动画节点（方便自检）。"""
-    sp_tree = slide.shapes._spTree
-    slide_el = sp_tree.getparent()
+    slide_el = slide._element
     timing = slide_el.find(_qn("p:timing"))
     if timing is None:
         return 0
